@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: fraud-detection-engine
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free # Upgrade to 'starter' for always-on Kafka consumption & nightly batch jobs
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: fraud-redis
+          property: connectionString
+      - key: DB_URL
+        sync: false # e.g. jdbc:postgresql://ep-xxx.aws.neon.tech/neondb?sslmode=require
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: KAFKA_BOOTSTRAP
+        sync: false # e.g. pkc-xxx.us-east-1.aws.confluent.cloud:9092 or Redpanda seed server
+      - key: KAFKA_SASL_JAAS_CONFIG
+        sync: false # org.apache.kafka.common.security.plain.PlainLoginModule required username="..." password="...";
+      - key: KAFKA_SASL_MECHANISM
+        value: SCRAM-SHA-256 # Use PLAIN for Confluent Cloud
+      - key: KAFKA_TOPIC_REPLICAS
+        value: "3" # Matches Redpanda Serverless / Confluent Cloud
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: WEBSOCKET_ALLOWED_ORIGINS
+        value: https://*.onrender.com
+      - key: FRAUD_SEED_ENABLED
+        value: "true"
+      - key: SWAGGER_ENABLED
+        value: "true"
+
+  - type: keyvalue
+    name: fraud-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # Private internal access only

@@ -1,5 +1,6 @@
 package com.fraudengine.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
@@ -21,10 +22,18 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     public static final String ALERT_TOPIC = "/topic/fraud-alerts";
 
+    private final String[] allowedOrigins;
+
+    public WebSocketConfig(
+            @Value("${fraud.websocket.allowed-origins:http://localhost:*,http://127.0.0.1:*}")
+            String[] allowedOrigins) {
+        this.allowedOrigins = allowedOrigins;
+    }
+
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns("http://localhost:*", "http://127.0.0.1:*")
+                .setAllowedOriginPatterns(allowedOrigins)
                 .withSockJS();
     }
 

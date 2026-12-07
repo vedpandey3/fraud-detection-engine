@@ -1,0 +1,16 @@
+# Production profile overrides — activates when SPRING_PROFILES_ACTIVE=prod.
+# Connection details are supplied via environment variables in application.yml.
+springdoc:
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+fraud:
+  seed:
+    enabled: ${FRAUD_SEED_ENABLED:false}
+  websocket:
+    allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:http://localhost,http://localhost:*,http://127.0.0.1:*}
+
+logging:
+  level:
+    com.fraudengine: INFO
+    org.springframework.kafka: WARN

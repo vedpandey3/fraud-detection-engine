@@ -1,0 +1,48 @@
+# Render + Neon + Managed Kafka profile (activate with SPRING_PROFILES_ACTIVE=render).
+server:
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+  data:
+    redis:
+      # Accepts redis:// (Render Key Value) or rediss:// (TLS, e.g. Upstash)
+      url: ${REDIS_URL:redis://localhost:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP}
+    properties:
+      security.protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_SSL}
+      sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+      sasl.jaas.config: ${KAFKA_SASL_JAAS_CONFIG:}
+
+management:
+  tracing:
+    enabled: ${TRACING_ENABLED:false}
+
+springdoc:
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+
+fraud:
+  seed:
+    enabled: ${FRAUD_SEED_ENABLED:true}
+  kafka:
+    # Confluent Cloud requires 3; single-broker providers or local can use 1
+    topic-replicas: ${KAFKA_TOPIC_REPLICAS:1}
+  ledger:
+    listener:
+      enabled: ${LEDGER_LISTENER_ENABLED:false}
+  websocket:
+    allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:https://*.onrender.com,http://localhost:*}
+
+logging:
+  level:
+    com.fraudengine: INFO
+    org.springframework.kafka: WARN

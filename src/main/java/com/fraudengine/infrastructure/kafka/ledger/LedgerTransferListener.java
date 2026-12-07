@@ -60,7 +60,8 @@ public class LedgerTransferListener {
     @KafkaListener(
             topics = KafkaTopics.LEDGER_TRANSFERS_POSTED,
             groupId = "${spring.kafka.consumer.group-id}",
-            containerFactory = "ledgerTransferListenerContainerFactory")
+            containerFactory = "ledgerTransferListenerContainerFactory",
+            autoStartup = "${fraud.ledger.listener.enabled:true}")
     public void consume(String payload,
                         @Header(name = EVENT_TYPE_HEADER, required = false) byte[] eventType,
                         @Header(KafkaHeaders.RECEIVED_KEY) String key,

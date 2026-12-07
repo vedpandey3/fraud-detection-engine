@@ -1,0 +1,7 @@
+{$SITE_ADDRESS::80} {
+	# Block public access to internal metrics/info; Prometheus scrapes inside the Docker network.
+	@internal path /actuator/prometheus* /actuator/metrics* /actuator/info*
+	respond @internal 403
+
+	reverse_proxy fraud-engine:8080
+}

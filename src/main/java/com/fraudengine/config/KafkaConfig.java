@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,19 +30,22 @@ public class KafkaConfig {
     private static final int RETRY_INTERVAL_MS = 1000;
     private static final int MAX_RETRIES = 2;
 
+    @Value("${fraud.kafka.topic-replicas:1}")
+    private int topicReplicas;
+
     @Bean
     public NewTopic incomingTopic() {
-        return TopicBuilder.name(KafkaTopics.INCOMING).partitions(3).replicas(1).build();
+        return TopicBuilder.name(KafkaTopics.INCOMING).partitions(3).replicas(topicReplicas).build();
     }
 
     @Bean
     public NewTopic flaggedTopic() {
-        return TopicBuilder.name(KafkaTopics.FLAGGED).partitions(1).replicas(1).build();
+        return TopicBuilder.name(KafkaTopics.FLAGGED).partitions(1).replicas(topicReplicas).build();
     }
 
     @Bean
     public NewTopic incomingDltTopic() {
-        return TopicBuilder.name(KafkaTopics.INCOMING_DLT).partitions(1).replicas(1).build();
+        return TopicBuilder.name(KafkaTopics.INCOMING_DLT).partitions(1).replicas(topicReplicas).build();
     }
 
     @Bean

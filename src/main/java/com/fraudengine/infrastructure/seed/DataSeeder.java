@@ -5,6 +5,7 @@ import com.fraudengine.infrastructure.persistence.AccountLimitJpaRepository;
 import com.fraudengine.infrastructure.redis.RedisKeys;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -20,6 +21,7 @@ import java.util.Map;
  * safe.
  */
 @Component
+@ConditionalOnProperty(name = "fraud.seed.enabled", havingValue = "true", matchIfMissing = true)
 public class DataSeeder {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
